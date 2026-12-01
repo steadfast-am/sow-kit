@@ -105,6 +105,37 @@ How it runs: PandaDoc's API isn't on our plan, so a Netlify build can't push to 
 
 First import: November 8, 2026. 244 items, 14 categories and the 8 packages.
 
+## Hosting on Cloudflare
+
+The kit is moving from Netlify to Cloudflare Workers (account under am@steadfastdesignfirm.com), building from `steadfast-am/sow-kit`. Until the steps below are done, the live kit is still the Netlify site.
+
+What runs where:
+- `wrangler.jsonc` is the Cloudflare configuration. The static site is served from `_site/`; `cloudflare/worker.mjs` answers `/api/proposals` and each proposal's address, and runs the daily ClickUp check at 11:00 UTC.
+- Published proposals live in a Cloudflare D1 database named `sow-kit` (`cloudflare/schema.sql`, `cloudflare/store.mjs`). The server still holds only ciphertext.
+- `netlify/functions` is the old host's version of the same backend. The two share `netlify/functions/lib`. Delete `netlify/functions/*.mjs` and `netlify.toml` once the Netlify site is retired.
+
+One-time setup (in this order):
+1. `npx wrangler login` (opens the browser; sign in as the am@ account).
+2. `npx wrangler d1 create sow-kit`, then paste the `database_id` it prints into `wrangler.jsonc`.
+3. `npx wrangler d1 execute sow-kit --remote --file cloudflare/schema.sql`.
+4. In the Cloudflare dashboard, Workers & Pages → Create → import the `steadfast-am/sow-kit` repository. Build command: `npm run build`. Deploy command: `npx wrangler deploy`.
+5. Settings → Builds → build variables and secrets: `SITE_PASSWORD`, `CATALOG_SHEET_ID`, `GOOGLE_SERVICE_ACCOUNT_JSON` (the build reads the Sheet with these).
+6. Settings → Variables and Secrets (runtime): `SITE_PASSWORD` (the same value), `CLICKUP_API_TOKEN`, and `CLICKUP_SIGNED_DATE_FIELD` if it differs from the default.
+7. Set `SITE_URL` in `wrangler.jsonc` to the address Cloudflare gives the kit, and push.
+8. Settings → Builds → Deploy Hooks: create one named "Google Sheet" on `main`, and put its URL in the Sheet (see below).
+
+To run it on a Mac: `npm install`, put `SITE_PASSWORD=...` in `.dev.vars`, `npx wrangler d1 execute sow-kit --local --file cloudflare/schema.sql`, then `npm run dev`.
+
+Free-plan limits to know: 10 ms of processing per request, 50 outside requests per run (the daily check stops before that and picks up where it left off the next day), and 2 MB per database row (large proposals are stored in pieces).
+
+### Pointing the Google Sheet at Cloudflare
+
+The Sheet's **Steadfast → Publish to kit** menu calls one URL. To move it from Netlify to Cloudflare:
+1. Open the Sheet, then Extensions → Apps Script.
+2. Replace the script with the current `tools/publish-menu.gs` and save.
+3. Project Settings (the gear) → Script Properties → add `KIT_DEPLOY_HOOK` with the Cloudflare deploy hook URL from step 8 above. Leave `NETLIFY_BUILD_HOOK` in place until the Netlify site is retired; `KIT_DEPLOY_HOOK` wins when both are set.
+4. Reload the Sheet and choose Steadfast → Publish to kit. The build shows under the Worker's Deployments in Cloudflare, marked as started by the "Google Sheet" hook.
+
 ## Changing the password
 
 In Netlify: Site configuration → Environment variables → `SITE_PASSWORD`. Change it, then Deploys → Trigger deploy. Everyone needs the new one from then on; "Remember on this device" entries stop working and the page asks again.

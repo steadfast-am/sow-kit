@@ -22,3 +22,7 @@ _site/
 docs/
 webflow-quiz/
 webflow-intake-forms/
+
+# Cloudflare: local settings for `wrangler dev` (secrets) and its local state
+.dev.vars
+.wrangler/

@@ -1864,7 +1864,7 @@ ${JSON.stringify({request:pl.request,tokens:pl.tokens},null,1)}`;
    layout and dialed back for Mid-range (L2) and Simple (L1). Every tier carries Project Overview, Budget,
    Timeline, Payment Schedule, Terms & Conditions and Acceptance of Proposal. Preview opens it in its own tab
    and keeps it in step with every edit. Publish encrypts it with a password the AM sets and sends only the
-   ciphertext to /api/proposals (netlify/functions), which serves it at /<address> with a signature block. */
+   ciphertext to /api/proposals (cloudflare/worker.mjs; netlify/functions on the old host), which serves it at /<address> with a signature block. */
 const esc = s => String(s??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 const money0 = n => "$"+Math.round(n).toLocaleString("en-US");
 const TIER_NAME={L1:"Simple",L2:"Mid-range",L3:"Complex"};
@@ -2153,7 +2153,7 @@ async function doPublish(){
     const j=await r.json().catch(()=>({}));
     if(r.status===409&&j.code==="exists") throw new Error("A proposal is already published at this address. Tick Replace to overwrite it, or change the address.");
     if(r.status===409&&j.code==="signed") throw new Error("The proposal at this address has been signed, so it can't be replaced. Publish the new version at a new address, such as "+slug+"-v2.");
-    if(r.status===404) throw new Error("Publishing runs on the live site (steadfast-sow-kit.netlify.app), not on a local copy.");
+    if(r.status===404) throw new Error("Publishing runs on the live site, not on a local copy.");
     if(!r.ok) throw new Error(j.error||("The server answered "+r.status+"."));
     const url=location.origin+"/"+slug;
     prop.clickupTask=task||""; saveProp();
