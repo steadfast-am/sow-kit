@@ -9,11 +9,11 @@
   "compatibility_date": "2026-11-01",
   "compatibility_flags": ["nodejs_compat"],
   "assets": { "directory": "./_site" },
-  // Published proposals. Create it once with: npx wrangler d1 create sow-kit   (then paste the id it prints here)
-  "d1_databases": [{ "binding": "DB", "database_name": "sow-kit", "database_id": "REPLACE_WITH_D1_DATABASE_ID" }],
+  // Published proposals (created December 1, 2026 with: npx wrangler d1 create sow-kit).
+  "d1_databases": [{ "binding": "DB", "database_name": "sow-kit", "database_id": "11e9d5a6-fba9-4d54-87ee-b940ed7a54eb" }],
   // The daily ClickUp check, 11:00 UTC.
   "triggers": { "crons": ["0 11 * * *"] },
   // The site's public address, used in the links the daily check writes to ClickUp. Update it if the address changes.
-  "vars": { "SITE_URL": "https://sow-kit.workers.dev" },
+  "vars": { "SITE_URL": "https://sow-kit.am-cbb.workers.dev" },
   "observability": { "enabled": true }
 }

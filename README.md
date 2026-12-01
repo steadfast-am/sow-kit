@@ -107,7 +107,7 @@ First import: November 8, 2026. 244 items, 14 categories and the 8 packages.
 
 ## Hosting on Cloudflare
 
-The kit is moving from Netlify to Cloudflare Workers (account under am@steadfastdesignfirm.com), building from `steadfast-am/sow-kit`. Until the steps below are done, the live kit is still the Netlify site.
+The kit is moving from Netlify to Cloudflare Workers (account under am@steadfastdesignfirm.com), from `steadfast-am/sow-kit`. Its Cloudflare address is https://sow-kit.am-cbb.workers.dev (first deployed December 1, 2026, with `npx wrangler deploy` from a Mac; steps 1 to 3 below are done). Until the remaining steps are done and the published proposals are copied over, the Netlify site is still the one in use.
 
 What runs where:
 - `wrangler.jsonc` is the Cloudflare configuration. The static site is served from `_site/`; `cloudflare/worker.mjs` answers `/api/proposals` and each proposal's address, and runs the daily ClickUp check at 11:00 UTC.
